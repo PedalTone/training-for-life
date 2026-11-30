@@ -228,8 +228,9 @@ async function prepareExerciseReference(file: File) {
   return canvas.toDataURL("image/jpeg", .78);
 }
 
-const APP_VERSION = "2026.11.24 0949";
+const APP_VERSION = "2026.11.30 0805";
 const RECENT_RELEASES = [
+  { version: "2026.11.30 0805", category: "Major fix", changes: ["Reopening the app refreshes Today immediately. Unfinished GPS recordings stay clearly dated to their original day, with actions to save or view that workout instead of resuming it as today’s activity."] },
   { version: "2026.11.24 0949", category: "Minor fix", changes: ["Simplify the live pace label to Current pace and keep GPS split distance visible. Completed Run/Walk track table distances and paces now use the nearest 200 m, while raw GPS meters remain saved."] },
   { version: "2026.11.24 0933", category: "Minor fix", changes: ["Show the active Split time immediately below the large pace in Track laps, with the same large numerals and a distinct blue treatment."] },
   { version: "2026.11.24 0916", category: "Minor fix", changes: ["Smooth live pace in Track laps using accepted GPS distance from a rolling five-second window, updated with each fix and rounded to five-second pace steps. The large readout stays blank until a full window is available."] },
@@ -239,7 +240,6 @@ const RECENT_RELEASES = [
   { version: "2026.11.22 1655", category: "Minor fix", changes: ["After Pause in full-screen Track laps, see the repeat you just finished: time to tenths and average pace. Recovery time counts separately; Resume returns to live pace for the next repeat."] },
   { version: "2026.11.22 0705", category: "Major fix", changes: ["Simplify Plan by removing its large picture while keeping day selection and weekly planning.", "Keep History and the workout editor consistent when saved browser copies differ, and restore valid workout backups reliably."] },
   { version: "2026.11.09 0758", category: "Major fix", changes: ["Keep repeat boundaries and recovery times through pause, resume, reload and save. Show a readable repeats/recovery table in Today and History with time, meters and average pace.", "Finish Workout + Backup now saves pending GPS tracking first instead of staying grayed out. Failed saves keep the recording available for retry."] },
-  { version: "2026.11.07 1254", category: "Major fix", changes: ["Make Today Manage and Open workout scroll to and focus the workout controls. Place saved-workout Edit directly beneath the picture, above Today’s workouts."] },
 ];
 const withStore=withSessionStore;
 
@@ -450,7 +450,7 @@ export default function Home() {
   const editingDateRef=useRef<string|null>(null);editingDateRef.current=editingDate;
   const [finishing,setFinishing]=useState(false);const finishingRef=useRef(false);
   const [attachingScreenshot,setAttachingScreenshot]=useState(false);
-  const workoutReadOnly=!loaded||finishing||workoutIsLocked(session,editingDate);
+  const workoutReadOnly=!loaded||session.date!==activeKey||finishing||workoutIsLocked(session,editingDate);
   const canEditSession=()=>loaded&&sessionRef.current.date===activeKey&&!finishingRef.current&&!workoutIsLocked(sessionRef.current,editingDateRef.current);
   const [saveState, setSaveState] = useState("Loading your plan…");
   const [history, setHistory] = useState<Session[]>([]);
@@ -503,14 +503,33 @@ export default function Home() {
       setActiveDate(current => dateKey(current) === dateKey(today) ? realToday : current);
       setHistory(current => [...current]);
     };
+    const onVisible = () => { if (!document.hidden) refresh(); };
     const timer = window.setInterval(refresh, 60_000);
-    return () => window.clearInterval(timer);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [today]);
   useEffect(() => {
+    let cancelled = false;
     setLoaded(false); setFinishBackupState(""); setShowMobilityPicker(false); setOpenPanel(null);
-    getSession(activeKey).then((saved) => setSession(saved ? normalizeSession(saved) : emptySession(activeKey, plan.key === "rest", plan))).catch(() => {
-      const fallback = localStorage.getItem(`t4l:${activeKey}`); setSession(fallback ? normalizeSession(JSON.parse(fallback)) : emptySession(activeKey, plan.key === "rest", plan));
-    }).finally(() => { setLoaded(true); setSaveState("Saved on this device"); });
+    // Keep the editor and asynchronous reads anchored to the selected date.
+    // An older read must not replace the new day after navigation or wake-up.
+    setSession(emptySession(activeKey, basePlan.key === "rest", basePlan));
+    const apply = (saved?: Session) => {
+      if (!cancelled) setSession(saved ? normalizeSession(saved) : emptySession(activeKey, basePlan.key === "rest", basePlan));
+    };
+    getSession(activeKey).then(apply).catch(() => {
+      if (cancelled) return;
+      try { const fallback = localStorage.getItem(`t4l:${activeKey}`); apply(fallback ? JSON.parse(fallback) : undefined); }
+      catch { apply(); }
+    }).finally(() => { if (!cancelled) { setLoaded(true); setSaveState("Saved on this device"); } });
+    return () => { cancelled = true; };
   }, [activeKey]);
   useEffect(() => {
     if (!loaded || session.id !== activeKey || !sessionIsBlank || workoutIsLocked(session,editingDate)) return;

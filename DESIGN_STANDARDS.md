@@ -144,7 +144,7 @@ matching cannot decide whether two functions are semantically equivalent.
 A tap must produce immediate, honest feedback. Distinguish ready, active, paused,
 auto-paused, saving, saved, failed and locked states. Never show success until
 persistence succeeds. Disable duplicate submissions while saving and provide a
-retry without destroying input after failure. GPS saves serialize background writes, keep a second session copy when available, and retain a stopped-recording receipt for reload recovery until the saved ID is confirmed. Explicit deletion/discard must clear that receipt. Prepared trackers adopt the selected date when started; already recorded tracking keeps its original date, and an off-day save shows its totals and a dated navigation action rather than an empty tracker. Avoid rerender-driven focus loss,
+retry without destroying input after failure. GPS saves serialize background writes, keep a second session copy when available, and retain a stopped-recording receipt for reload recovery until the saved ID is confirmed. Explicit deletion/discard must clear that receipt. Reopening checks the Eastern calendar day immediately on focus, pageshow and foreground visibility. An unfinished older GPS draft has a separate dated recovery card with save-to-original-day and view-workout actions; it must not supply today’s activity, live metrics or Resume button. Prepared trackers adopt the selected date when started; already recorded tracking keeps its original date, and an off-day save shows its totals and a dated navigation action rather than an empty tracker. Avoid rerender-driven focus loss,
 scroll jumps and layout changes during typing.
 
 Track laps uses one authoritative mode, chosen before Start. Pause completes the

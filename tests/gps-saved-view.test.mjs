@@ -83,3 +83,24 @@ test('saved lap sessions offer continuation separately from creating a new worko
  assert.match(render([saved]),/Continue repeats/);assert.match(render([saved]),/Same workout · next repeat/);assert.match(render([saved]),/Record another workout/);
  assert.doesNotMatch(render([saved],{},{readOnly:true}),/Continue repeats/);assert.doesNotMatch(render([workout]),/Continue repeats/);
 });
+
+
+test('older unfinished GPS stays explicitly dated and never supplies today metrics or Resume',()=>{
+ const draft={...workout,activity:'Bike',date:'2026-10-17',ready:false};
+ const before=structuredClone(draft);
+ const html=render([],{draft},{onViewSaved(){}});
+ assert.match(html,/Unfinished Bike · 2026-10-17/);
+ assert.match(html,/Save recording for 2026-10-17/);
+ assert.match(html,/View unfinished workout/);
+ for(const value of ['class="gps-metrics"','class="gps-start"','Resume timer','aria-label="Activity"'])assert.ok(!html.includes(value),value);
+ assert.deepEqual(draft,before);
+});
+
+test('a saved other-day bike stays in a clearly dated saved summary',()=>{
+ const html=render([],{saved:{...workout,activity:'Bike'},savedDate:'2026-10-17'},{onViewSaved(){}});
+ assert.match(html,/Saved for 2026-10-17/);
+ assert.match(html,/View saved workout/);
+ assert.match(html,/Recording saved on another day/);
+ assert.doesNotMatch(html,/class="gps-metrics"/);
+ assert.doesNotMatch(html,/Resume timer/);
+});

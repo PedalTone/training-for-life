@@ -1,5 +1,35 @@
 # Training for Life — development handoff
 
+## Candidate — dated unfinished GPS recovery, 2026.11.30 0805
+
+Current-day refresh now runs immediately on focus/pageshow/visible foreground,
+as well as the existing minute timer. Date loading clears the prior editor,
+ignores stale async reads and blocks mismatched-date edits. An older recorded
+GPS draft shows a dated recovery card with save-to-original-day and view-workout
+actions; it cannot supply today's Resume/live controls. Starting through the
+hook also rejects a foreign recorded draft. Merely prepared drafts still adopt
+the chosen day. Day changes close full-screen mode and release its scroll lock.
+Saved off-day results retain their dated summary without supplying current metrics.
+
+Affected CF01/03/10/25/27/28/34/42/43/48: 105 selected tests, both builds,
+three-size Today actions and dated-recovery browser workflows pass, including
+focus/visibility/pageshow, cold reload, old-day view, dual-store failure/retry,
+original-date note/Bike preservation, fresh Monday Run and exported backup.
+Existing 11 lap and two ordinary/extended tracking scenarios pass. Screenshots
+at 375/393/440 inspected; D01/02/03/07/10/12 PASS, D04/05/06/08/09/11 N/A.
+Duplicate review PASS: dated recovery replaces the misleading current tracker;
+save and view have distinct purposes and reuse one recorder/save path. Physical
+installed-iPhone overnight reopen is a post-deployment recommendation.
+
+User reaffirmed nearest-200 m rounding November 30. Keep exact-halfway down
+and raw meters unchanged. A measured split above 1700 m displays 1800 m; this
+can happen with GPS overestimation of a physical mile. No historical records
+or distance rules were rewritten. Publication/live verification follows below.
+Evidence: docs/releases/2026.11.30-0805/. Isolated implementation checkout:
+/private/tmp/t4l-native-reference-20261128. Preserve older pending work in the
+recovered checkout. A persistent release copy will be retained in the project.
+
+
 ## Current release — lap Resume and rest clock, 2026.11.23 1754
 
 User reported seven separate recordings after a track session. Pre-change controlled
