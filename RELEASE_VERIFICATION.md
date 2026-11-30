@@ -23,3 +23,5 @@ Design review: D01/D02/D03/D07/D10/D12 PASS for dated startup/navigation, recove
 | CF42 | PASS | Storage reconciliation automated tests and browser saved-ID/date ownership verified in backup. |
 | CF43 | PASS | Backup-compatible tests and browser exported backup retains both dates and old Bike data without completion. |
 | CF48 | PASS | Dated release/server-rendering and service-worker tests; Pages build; exact asset and live workflow verification follows publication. |
+
+Publication: Pages run 46425041767 succeeded for tested commit 76ff255d1fcb3a9e57d083d3fd2ad37e1dc39104. Public HTML, index-C0wKeU9R.js, index-BO4PPmKZ.css and service-worker.js match the tested build byte-for-byte (live-assets.json). The published app passes all three phone-size dated-recovery workflows, including focus/visibility/pageshow, cold reload, failed-save/retry, old-day view/save, new Monday Run and separate backup records. Live recovery screenshot inspected. No physical iPhone test is claimed. The app is live; the user may refresh/reopen.

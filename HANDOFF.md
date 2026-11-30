@@ -1,6 +1,6 @@
 # Training for Life — development handoff
 
-## Candidate — dated unfinished GPS recovery, 2026.11.30 0805
+## Published — dated unfinished GPS recovery, 2026.11.30 0805
 
 Current-day refresh now runs immediately on focus/pageshow/visible foreground,
 as well as the existing minute timer. Date loading clears the prior editor,
@@ -24,10 +24,10 @@ installed-iPhone overnight reopen is a post-deployment recommendation.
 User reaffirmed nearest-200 m rounding November 30. Keep exact-halfway down
 and raw meters unchanged. A measured split above 1700 m displays 1800 m; this
 can happen with GPS overestimation of a physical mile. No historical records
-or distance rules were rewritten. Publication/live verification follows below.
+or distance rules were rewritten. Published commit 76ff255d1fcb3a9e57d083d3fd2ad37e1dc39104 through successful Pages run 46425041767. Public JS/CSS/HTML/worker match the tested build byte-for-byte; live three-size dated-recovery/save/retry/backup workflows pass. Live screenshot inspected. The user may refresh/reopen.
 Evidence: docs/releases/2026.11.30-0805/. Isolated implementation checkout:
 /private/tmp/t4l-native-reference-20261128. Preserve older pending work in the
-recovered checkout. A persistent release copy will be retained in the project.
+recovered checkout. Persistent release source/evidence: ../release-day-rollover-2026-11-30/.
 
 
 ## Current release — lap Resume and rest clock, 2026.11.23 1754
