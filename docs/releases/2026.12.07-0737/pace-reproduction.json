@@ -1,0 +1,102 @@
+{
+  "actualSpeedMetersPerSecond": 2.8,
+  "expectedDisplay": "9:35",
+  "rows": [
+    {
+      "second": 5,
+      "old": "12:00",
+      "fixed": "9:35",
+      "savedMeters": 11.200000000350478
+    },
+    {
+      "second": 6,
+      "old": "8:00",
+      "fixed": "9:35",
+      "savedMeters": 16.800000000130673
+    },
+    {
+      "second": 7,
+      "old": "12:00",
+      "fixed": "9:35",
+      "savedMeters": 16.800000000130673
+    },
+    {
+      "second": 8,
+      "old": "8:00",
+      "fixed": "9:35",
+      "savedMeters": 22.399999999910868
+    },
+    {
+      "second": 9,
+      "old": "12:00",
+      "fixed": "9:35",
+      "savedMeters": 22.399999999910868
+    },
+    {
+      "second": 10,
+      "old": "8:00",
+      "fixed": "9:35",
+      "savedMeters": 27.999999999691063
+    },
+    {
+      "second": 11,
+      "old": "12:00",
+      "fixed": "9:35",
+      "savedMeters": 27.999999999691063
+    },
+    {
+      "second": 12,
+      "old": "8:00",
+      "fixed": "9:35",
+      "savedMeters": 33.600000000261346
+    },
+    {
+      "second": 13,
+      "old": "12:00",
+      "fixed": "9:35",
+      "savedMeters": 33.600000000261346
+    },
+    {
+      "second": 14,
+      "old": "8:00",
+      "fixed": "9:35",
+      "savedMeters": 39.20000000004154
+    },
+    {
+      "second": 15,
+      "old": "12:00",
+      "fixed": "9:35",
+      "savedMeters": 39.20000000004154
+    },
+    {
+      "second": 16,
+      "old": "8:00",
+      "fixed": "9:35",
+      "savedMeters": 44.799999999821736
+    },
+    {
+      "second": 17,
+      "old": "12:00",
+      "fixed": "9:35",
+      "savedMeters": 44.799999999821736
+    },
+    {
+      "second": 18,
+      "old": "8:00",
+      "fixed": "9:35",
+      "savedMeters": 50.40000000039202
+    },
+    {
+      "second": 19,
+      "old": "12:00",
+      "fixed": "9:35",
+      "savedMeters": 50.40000000039202
+    },
+    {
+      "second": 20,
+      "old": "8:00",
+      "fixed": "9:35",
+      "savedMeters": 56.000000000172214
+    }
+  ]
+}

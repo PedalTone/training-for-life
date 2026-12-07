@@ -1,5 +1,36 @@
 # Training for Life — development handoff
 
+## Candidate — stable lap Current pace, 2026.12.07 0737
+
+User confirmed the jumping number is the large Current pace. The exact trailing
+five-second window was still present. Reproduced a steady 2.8m/s, 1Hz runner
+with old filtered cumulative samples alternating about 8:00/12:00 min/mi: the
+saved-distance threshold skipped one fix, then counted two fixes together.
+Live lap pace samples now add only the accepted pending displacement from the
+last counted anchor before it is advanced. The next counted fix replaces that
+pending portion without double counting. Saved distance/route, raw laps,
+completed split/overall averages, backups and ordinary pace path are unchanged.
+A sustained standstill clears lap Current pace. Existing Start/Resume/gap resets
+still require a complete five-second window; display stays in five-second pace
+increments with the same Current pace label and controls.
+
+Affected CF17/18/21/22/24/25/27/28/48: 84 selected tests and server build PASS.
+New external Chrome check-lap-current-pace.mjs passes at 375/393/440, including
+steady one-second fixes, irregular timing, zero/missing native speed, rejected
+fix, standstill, real pace increase/units, Resume/gap fresh-window behavior,
+unchanged raw distance, two repeats/recovery and exact exported backup. Existing
+11 lap and two ordinary/extended browser workflows PASS, including save failure,
+reload/retry, continuation, maps/weather and navigation. Three actual renders
+inspected; D03/D07/D12 PASS, other D rows N/A unchanged. Duplicate review PASS:
+one existing pace window/display/save path, no new controls or recorders.
+Physical track feedback remains a post-deployment recommendation.
+
+Evidence: docs/releases/2026.12.07-0737/. Persistent implementation checkout:
+/Users/thomasmorris/Documents/ChatGPT/Fitness Plan/release-pace-2026-12-07.
+Older pending recovered GPS work and personal backups remain untouched.
+Publication/live asset verification follows below.
+
+
 ## Published — dated unfinished GPS recovery, 2026.11.30 0805
 
 Current-day refresh now runs immediately on focus/pageshow/visible foreground,

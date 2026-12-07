@@ -7,7 +7,7 @@ import {GpsRouteMap} from './gps-route-map';
 import {autoPauseStep,newAutoPauseState} from './gps-auto-pause';
 import {editGpsWorkout,gpsEditDistance} from './gps-edit';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {gpsStep,gpsTime,gpsUnits,gpsPace,gpsResumeStep,newGpsResumeState,rollingWindowSpeed,GPS_ACTIVITIES,isGpsActivity,gpsUsesPace,type GpsActivity,type GpsPoint,type GpsWorkout,type GpsLap} from './gps-math';
+import {gpsStep,gpsTime,gpsUnits,gpsPace,gpsResumeStep,newGpsResumeState,rollingWindowSpeed,livePaceDistance,GPS_ACTIVITIES,isGpsActivity,gpsUsesPace,type GpsActivity,type GpsPoint,type GpsWorkout,type GpsLap} from './gps-math';
 type Draft={date:string;activity:GpsActivity;startedAt:string;seconds:number;meters:number;maxSpeed:number;gaps:number;route?:GpsRoute;laps?:GpsLap[];lapMode?:boolean;recoveries?:GpsWorkout['recoveries'];lapProgress?:LapProgress;ready?:boolean;recordingId?:string;finishedAt?:string};
 const key='t4l:gps-draft';
 export function useGpsTracker(onSave:(date:string,workout:GpsWorkout,change?:'edit'|'route'|'delete')=>Promise<GpsWorkout|void>,recoveryReady=true,findSaved?:(date:string,id:string)=>Promise<GpsWorkout|undefined>) {
@@ -81,18 +81,19 @@ export function useGpsTracker(onSave:(date:string,workout:GpsWorkout,change?:'ed
    const paused=motion.current.paused;
    const route=!paused&&(!last.current||step.meters>0||step.gap)?appendRoute(ref.current.route,[point.longitude,point.latitude],!last.current||step.gap||decision.transition==='resume'):ref.current.route;
    const meters=paused||decision.transition==='resume'?0:step.meters;
+   const paceMeters=ref.current.lapMode?livePaceDistance(ref.current.meters,last.current,point,meters,paused||step.gap||decision.transition==='resume'):ref.current.meters+meters;
    signalTimestamp.current=point.timestamp;if(paused||!last.current||step.meters>0||step.gap)last.current=point;fixAt.current=now;
    const detectedSpeed=decision.transition==='resume'?(resume?.speed??step.speed):step.speed;
    if(paused){setSpeed(0);setSmoothedSpeed(0);paceSamples.current=[];setHeld(false);}
    else{
-    const cumulative=ref.current.meters+meters;const sampleAt=point.timestamp;
+    const cumulative=paceMeters;const sampleAt=point.timestamp;
     if(step.gap||decision.transition==='resume')paceSamples.current=[];
     paceSamples.current=[...paceSamples.current.filter(sample=>sampleAt-sample.timestamp<=12000),{timestamp:sampleAt,meters:cumulative}];
     const windowSeconds=ref.current.lapMode?5:8;
     const rolling=rollingWindowSpeed(paceSamples.current,windowSeconds);
     setSmoothedSpeed(rolling&&rolling>0.15?rolling:null);
     if(detectedSpeed!==null&&detectedSpeed>0){setSpeed(detectedSpeed);setHeld(false);stationarySince.current=null;}
-    else if(detectedSpeed===0){stationarySince.current??=now;if(now-stationarySince.current>=4000){setSpeed(0);setHeld(false);}else setHeld(true);}
+    else if(detectedSpeed===0){stationarySince.current??=now;if(now-stationarySince.current>=4000){setSpeed(0);if(ref.current.lapMode)setSmoothedSpeed(null);setHeld(false);}else setHeld(true);}
     else{stationarySince.current=null;setHeld(true);}
    }
    persist({...ref.current,route,meters:ref.current.meters+meters,maxSpeed:Math.max(ref.current.maxSpeed,paused?0:step.speed||0),gaps:ref.current.gaps+(step.gap?1:0)});

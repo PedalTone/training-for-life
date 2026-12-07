@@ -228,8 +228,9 @@ async function prepareExerciseReference(file: File) {
   return canvas.toDataURL("image/jpeg", .78);
 }
 
-const APP_VERSION = "2026.11.30 0805";
+const APP_VERSION = "2026.12.07 0737";
 const RECENT_RELEASES = [
+  { version: "2026.12.07 0737", category: "Minor fix", changes: ["Keep the large Current pace steady during Track laps by fixing small-movement sampling inside its five-second window. Saved distances and completed split pace stay unchanged."] },
   { version: "2026.11.30 0805", category: "Major fix", changes: ["Reopening the app refreshes Today immediately. Unfinished GPS recordings stay clearly dated to their original day, with actions to save or view that workout instead of resuming it as today’s activity."] },
   { version: "2026.11.24 0949", category: "Minor fix", changes: ["Simplify the live pace label to Current pace and keep GPS split distance visible. Completed Run/Walk track table distances and paces now use the nearest 200 m, while raw GPS meters remain saved."] },
   { version: "2026.11.24 0933", category: "Minor fix", changes: ["Show the active Split time immediately below the large pace in Track laps, with the same large numerals and a distinct blue treatment."] },
@@ -239,7 +240,6 @@ const RECENT_RELEASES = [
   { version: "2026.11.22 1703", category: "New feature", changes: ["Saved repeat tables now finish with total running time, total rest time and total workout duration in Today and History. Warm-up and cool-down repeats are included; older estimated rest stays labeled."] },
   { version: "2026.11.22 1655", category: "Minor fix", changes: ["After Pause in full-screen Track laps, see the repeat you just finished: time to tenths and average pace. Recovery time counts separately; Resume returns to live pace for the next repeat."] },
   { version: "2026.11.22 0705", category: "Major fix", changes: ["Simplify Plan by removing its large picture while keeping day selection and weekly planning.", "Keep History and the workout editor consistent when saved browser copies differ, and restore valid workout backups reliably."] },
-  { version: "2026.11.09 0758", category: "Major fix", changes: ["Keep repeat boundaries and recovery times through pause, resume, reload and save. Show a readable repeats/recovery table in Today and History with time, meters and average pace.", "Finish Workout + Backup now saves pending GPS tracking first instead of staying grayed out. Failed saves keep the recording available for retry."] },
 ];
 const withStore=withSessionStore;
 

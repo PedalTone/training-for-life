@@ -1,3 +1,5 @@
+New public release — 2026.12.07 0737: Stabilize the large live Track laps Current pace by removing distance-filter chunking from the five-second pace samples. Preserve saved GPS distance, split averages and nearest-200 m completed results.
+
 New public release — 2026.11.30 0805: Refresh the selected current day immediately on reopening and keep unfinished earlier GPS recordings explicitly dated, with save/navigation to their original day. Track-distance rounding remains nearest 200 m with halfway values down, reaffirmed by the user.
 
 New public release — 2026.11.24 0949: Label live pace simply Current pace, keep GPS split distance visible, and show completed Run/Walk track split distance and pace rounded to nearest 200 m while preserving raw GPS measurements.

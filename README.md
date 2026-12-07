@@ -426,3 +426,15 @@ riding) time, total recovery/rest time and total workout duration (their sum).
 Warm-up/cool-down repeats are included. Subtotals are rounded once to tenths,
 and the displayed duration adds those subtotals; original measurements stay saved.
 Older timestamp-inferred rest remains labeled estimated.
+
+
+### Live lap current pace
+
+The large Current pace readout uses an exact interpolated trailing five-second
+window and rounds the display to five-second pace increments. Its samples
+include accepted movement that is still below the saved-distance jitter filter;
+otherwise steady one-second fixes can produce alternating zero/distance chunks
+and large false pace swings. This pending movement is display-only: recorded
+GPS distance, route, split distance, saved pace and backups retain their existing
+rules. Sustained standstill clears current pace; Resume/gaps require a fresh
+complete window. Ordinary non-lap tracking retains its existing pace path.

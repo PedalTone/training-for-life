@@ -32,6 +32,15 @@ export function rollingWindowSpeed(samples:PaceDistanceSample[],windowSeconds=5)
  if(!Number.isFinite(distance)||distance<=0)return null;
  return distance/windowSeconds;
 }
+// The saved-distance filter waits for a minimum movement before counting it.
+// Include the still-pending displacement for live pace only, so its five-second
+// window does not alternate between zero and a two-fix distance jump. When the
+// movement is counted, totalMeters catches up without counting it twice.
+export function livePaceDistance(totalMeters:number,anchor:GpsPoint|null,point:GpsPoint,countedMeters:number,reset=false) {
+ const counted=totalMeters+countedMeters;
+ if(reset||!anchor||countedMeters>0)return counted;
+ return counted+gpsDistance(anchor,point);
+}
 export type GpsWorkout = {id:string;activity:GpsActivity;startedAt:string;endedAt:string;seconds:number;meters:number;maxSpeed:number;gaps:number;route?:GpsRoute;laps?:GpsLap[];lapMode?:boolean;recoveries?:GpsRecoveryInterval[]};
 export function gpsDistance(a:GpsPoint,b:GpsPoint) {const rad=Math.PI/180;const lat=(b.latitude-a.latitude)*rad;const lon=(b.longitude-a.longitude)*rad;const h=Math.sin(lat/2)**2+Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.sin(lon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));}
 export function gpsStep(previous:GpsPoint|null,point:GpsPoint,activity:GpsActivity,lastSignalTimestamp=previous?.timestamp) {

@@ -155,7 +155,7 @@ interruption pauses the current repeat without resetting its saved boundary.
 Stop saves the final repeat, including timed efforts with no usable GPS distance.
 During a live Track lap, the pace is the dominant large readout, labeled simply
 “Current pace.” Calculate it from accepted GPS distance over an interpolated
-trailing five-second window, update on each GPS fix, and round display pace to
+trailing five-second window. Include accepted sub-threshold displacement in live pace samples so the saved-distance jitter filter cannot create an alternating zero/jump pace; do not add that pending distance to saved totals. Clear lap current pace after a sustained standstill. Update on each GPS fix, and round display pace to
 five-second increments to reduce visual jitter. Show Split time immediately
 below pace in equally large numerals, using a contrasting blue treatment so the
 two live measures are easy to distinguish while running. Keep the live GPS
