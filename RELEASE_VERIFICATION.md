@@ -26,3 +26,5 @@ Design review: D01/D02/D03/D04/D05/D07/D12 PASS for release notes, Today/save na
 | CF27 | PASS | Existing continued same-ID/multiple recording/prepared-only fixtures and exact backup. |
 | CF28 | PASS | 375x667, 393x852 and 440x956 active and waiting full-screen captures; all controls remain visible. |
 | CF48 | PASS | Release timestamp, ten notes and worker cache align; final gate/build/live evidence follows publication. |
+
+Publication: Pages run 47889640831 succeeded for tested app commit 6852dc2d74da88e00d311190586aaa9ef337e5ec. Public HTML, index-5ERSDgPT.js, index-BO4PPmKZ.css and service-worker.js match the tested build byte-for-byte (live-assets.json). The published app passes all three phone sizes for startup/excursion/final-point filtering, immediate timer, save failure/retry, exact backup and the confirmed five-second pace fixture. Actual live waiting render inspected; live captures and logs retained. Existing user records were not changed. No physical iPhone test is claimed; outdoor feedback remains post-deployment. The app is live and the user may refresh/reopen.

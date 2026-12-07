@@ -1,0 +1,30 @@
+[
+  {
+    "path": "index.html",
+    "sha256": "25fa3791ab7f8790b3ff6149df11de9a368089db15755d7bb4cd08a427603d5d",
+    "local_sha256": "25fa3791ab7f8790b3ff6149df11de9a368089db15755d7bb4cd08a427603d5d",
+    "match": true,
+    "bytes": 994
+  },
+  {
+    "path": "service-worker.js",
+    "sha256": "6f9d02b86c844a510d9d9f385065dff3ddd07bf7ba6b1716813bf212b3d8e69d",
+    "local_sha256": "6f9d02b86c844a510d9d9f385065dff3ddd07bf7ba6b1716813bf212b3d8e69d",
+    "match": true,
+    "bytes": 3273
+  },
+  {
+    "path": "assets/index-5ERSDgPT.js",
+    "sha256": "6e49ffe0df173f74dcf25f6d6b7e70cd0dedb5be326b6d71b59b8b109be5ba46",
+    "local_sha256": "6e49ffe0df173f74dcf25f6d6b7e70cd0dedb5be326b6d71b59b8b109be5ba46",
+    "match": true,
+    "bytes": 477697
+  },
+  {
+    "path": "assets/index-BO4PPmKZ.css",
+    "sha256": "eeb093fc60923d03d3dfb267a441ddce3eb6aa330656fca69814337b04696836",
+    "local_sha256": "eeb093fc60923d03d3dfb267a441ddce3eb6aa330656fca69814337b04696836",
+    "match": true,
+    "bytes": 250398
+  }
+]

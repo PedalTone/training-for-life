@@ -1,6 +1,6 @@
 # Training for Life — development handoff
 
-## Candidate — track startup/outlier acceptance, 2026.12.07 1318
+## Published — track startup/outlier acceptance, 2026.12.07 1318
 
 Private backup review confirms early route excursions contribute to stored GPS
 meters. Do not commit private backup/coordinates or claim an exact corrected
@@ -24,6 +24,11 @@ pace and existing 11 lap/two ordinary browser workflows. 120 selected Node tests
 D01/D02/D03/D04/D05/D07/D12 scoped PASS; D06/D08/D09/D10/D11 N/A unchanged. No duplicate GPS
 recorder/button/save path; no track snapping or forced distance. Physical track
 feedback is post-deployment. Evidence: docs/releases/2026.12.07-1318/.
+Published commit 6852dc2d74da88e00d311190586aaa9ef337e5ec via successful
+Pages run 47889640831. Live HTML/JS/CSS/worker match the tested build byte-for-byte;
+three-size public startup and confirmed-pace fixtures PASS, including exact
+backup and failed-save retry. Live waiting render inspected. The user may refresh.
+Existing records remain unchanged; this filter affects future tracking only.
 Persistent checkout: /Users/thomasmorris/Documents/ChatGPT/Fitness Plan/release-pace-2026-12-07.
 
 
