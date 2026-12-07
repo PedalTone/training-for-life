@@ -1,6 +1,6 @@
 # Training for Life — development handoff
 
-## Candidate — stable lap Current pace, 2026.12.07 0737
+## Published — stable lap Current pace, 2026.12.07 0737
 
 User confirmed the jumping number is the large Current pace. The exact trailing
 five-second window was still present. Reproduced a steady 2.8m/s, 1Hz runner
@@ -28,7 +28,7 @@ Physical track feedback remains a post-deployment recommendation.
 Evidence: docs/releases/2026.12.07-0737/. Persistent implementation checkout:
 /Users/thomasmorris/Documents/ChatGPT/Fitness Plan/release-pace-2026-12-07.
 Older pending recovered GPS work and personal backups remain untouched.
-Publication/live asset verification follows below.
+Published app commit 0f5affdfbcf12c5dfbf8021583b018167667054b via successful Pages run 47822315542. Public HTML/JS/CSS/worker match the tested build byte-for-byte; live pace fixture passes at 375/393/440 including stationary jitter. Live render inspected. The user may refresh/reopen.
 
 
 ## Published — dated unfinished GPS recovery, 2026.11.30 0805

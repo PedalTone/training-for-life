@@ -44,7 +44,7 @@ for(const [width,height] of [[375,667],[393,852],[440,956]]){
  // Missing/zero native speeds and irregular fix timing must not restore the quantization sawtooth.
  for(const dt of [0.7,1.3,0.9,1.1,0.8,1.2,1,1,1,1]){await push(2.8*dt,dt,5,width===393?null:0);assert.equal(await pace(),'9:35');}
  await ev('window.__weak()');assert.equal(await pace(),'9:35','rejected fix cannot cause a pace spike');
- for(let i=0;i<6;i++)await push(0,1,5,0);assert.equal(await pace(),'—','sustained standstill does not show a residual GPS pace');
+ for(let i=0;i<6;i++){await push(i%2===0?1.5:-1.5,1,5,0);if(i>=4)assert.equal(await pace(),'—','sustained standstill with GPS jitter does not show a residual pace');}
  // After five seconds at a genuinely faster speed the current window must respond.
  for(let i=0;i<8;i++)await push(4,1,5,4);assert.equal(await pace(),'6:40');
  await ev("document.querySelector('.gps-options label:nth-child(2) select').value='km';document.querySelector('.gps-options label:nth-child(2) select').dispatchEvent(new Event('change',{bubbles:true}))");await delay(50);assert.equal(await pace(),'4:10');

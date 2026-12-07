@@ -22,3 +22,5 @@ Design review: D03/D07/D12 PASS for existing Current pace hierarchy, inspected t
 | CF27 | PASS | Existing continued-recording and multi-record browser cases pass; one recorder and original date/ID retained. |
 | CF28 | PASS | Full-screen Current pace, Split time and Pause/Stop fit at 375x667, 393x852, 440x956; actual renders inspected. |
 | CF48 | PASS | Release label, ten release notes and worker cache align; automated/build/gate and live verification follow. |
+
+Publication: GitHub Pages run 47822315542 succeeded for tested app commit 0f5affdfbcf12c5dfbf8021583b018167667054b. Live HTML, index-4GDA13y_.js, index-BO4PPmKZ.css and service-worker.js match the tested build byte-for-byte. The published app passes the three-size live pace fixture, including stationary GPS jitter, genuine faster pace, units, Resume/gap window resets and exact unchanged saved recording/backup. Live render inspected; see live-assets.json, live-browser.txt and live-pace screenshots. The user may refresh/reopen. Physical iPhone feedback remains a post-deployment recommendation.
