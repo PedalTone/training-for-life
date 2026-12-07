@@ -228,8 +228,9 @@ async function prepareExerciseReference(file: File) {
   return canvas.toDataURL("image/jpeg", .78);
 }
 
-const APP_VERSION = "2026.12.07 0737";
+const APP_VERSION = "2026.12.07 1318";
 const RECENT_RELEASES = [
+  { version: "2026.12.07 1318", category: "Major fix", changes: ["Filter stale and suspicious GPS fixes around Track laps starts and resumes before adding them to route or distance. Timing starts immediately; existing saved workouts remain unchanged."] },
   { version: "2026.12.07 0737", category: "Minor fix", changes: ["Keep the large Current pace steady during Track laps by fixing small-movement sampling inside its five-second window. Saved distances and completed split pace stay unchanged."] },
   { version: "2026.11.30 0805", category: "Major fix", changes: ["Reopening the app refreshes Today immediately. Unfinished GPS recordings stay clearly dated to their original day, with actions to save or view that workout instead of resuming it as today’s activity."] },
   { version: "2026.11.24 0949", category: "Minor fix", changes: ["Simplify the live pace label to Current pace and keep GPS split distance visible. Completed Run/Walk track table distances and paces now use the nearest 200 m, while raw GPS meters remain saved."] },
@@ -239,7 +240,6 @@ const RECENT_RELEASES = [
   { version: "2026.11.22 2207", category: "Minor fix", changes: ["History no longer adds an Endurance clock to Speed or Easy Aerobic GPS workouts. Genuine two-workout days keep both icons; a workout icon key explains the symbols.", "Body-note flags stay red; Sick / unwell flags are now blue in History and search."] },
   { version: "2026.11.22 1703", category: "New feature", changes: ["Saved repeat tables now finish with total running time, total rest time and total workout duration in Today and History. Warm-up and cool-down repeats are included; older estimated rest stays labeled."] },
   { version: "2026.11.22 1655", category: "Minor fix", changes: ["After Pause in full-screen Track laps, see the repeat you just finished: time to tenths and average pace. Recovery time counts separately; Resume returns to live pace for the next repeat."] },
-  { version: "2026.11.22 0705", category: "Major fix", changes: ["Simplify Plan by removing its large picture while keeping day selection and weekly planning.", "Keep History and the workout editor consistent when saved browser copies differ, and restore valid workout backups reliably."] },
 ];
 const withStore=withSessionStore;
 

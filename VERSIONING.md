@@ -1,3 +1,5 @@
+New public release — 2026.12.07 1318: Validate fresh Track laps GPS startup fixes and corroborate suspicious excursions before counting route/distance, while keeping the timer tied to the Start/Resume tap. Preserve existing saved workouts and nearest-200 m results.
+
 New public release — 2026.12.07 0737: Stabilize the large live Track laps Current pace by removing distance-filter chunking from the five-second pace samples. Preserve saved GPS distance, split averages and nearest-200 m completed results.
 
 New public release — 2026.11.30 0805: Refresh the selected current day immediately on reopening and keep unfinished earlier GPS recordings explicitly dated, with save/navigation to their original day. Track-distance rounding remains nearest 200 m with halfway values down, reaffirmed by the user.

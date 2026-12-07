@@ -1,0 +1,3 @@
+PASS 375x667: offset first fix on Start/Resume, 31m excursion and return, bad final point; timer 43s; no displaced route coordinates; normal pace; single-ID save failure/retry and exact backup.
+PASS 393x852: stale first fix on Start/Resume, 31m excursion and return, bad final point; timer 43s; no displaced route coordinates; normal pace; single-ID save failure/retry and exact backup.
+PASS 440x956: offset first fix on Start/Resume, 31m excursion and return, bad final point; timer 43s; no displaced route coordinates; normal pace; single-ID save failure/retry and exact backup.

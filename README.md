@@ -438,3 +438,18 @@ and large false pace swings. This pending movement is display-only: recorded
 GPS distance, route, split distance, saved pace and backups retain their existing
 rules. Sustained standstill clears current pace; Resume/gaps require a fresh
 complete window. Ordinary non-lap tracking retains its existing pace path.
+
+
+### Track lap GPS startup and excursion filtering
+
+Run/Walk Track laps keeps the timer tied to Start/Resume while acquiring three
+quality-checked fresh fixes. A one-fix lookahead can remove a bad initial anchor
+or isolated out-and-back correction before it affects the route or distance,
+when geometry and reported device speed support rejecting it. Missing/zero
+device speed alone is not evidence of an error; ambiguous movement is preserved.
+Trustworthy pending endpoints are flushed on Pause/Stop and pagehide. The live
+five-second pace window uses confirmed fixes and therefore has a one-fix
+confirmation delay. GPS gaps reacquire; recovery time does not accrue distance.
+Ordinary Run/Walk and Bike retain their original acceptance path. No fixed track
+shape or lap distance is imposed, and past saved data/backup schema is unchanged.
+This reduces corroborated errors; it cannot promise survey-grade GPS accuracy.

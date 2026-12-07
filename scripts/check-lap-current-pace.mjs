@@ -1,6 +1,7 @@
 // External Chrome only; disposable contexts and synthetic GPS data.
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
+import {gpsStep} from '../app/gps-math.ts';
 const endpoint=await(await fetch(`${process.env.CHROME_CDP_URL||'http://127.0.0.1:9259'}/json/version`)).json();
 const socket=new WebSocket(endpoint.webSocketDebuggerUrl);await new Promise(r=>socket.addEventListener('open',r,{once:true}));
 let next=0;const pending=new Map();socket.addEventListener('message',e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(p){pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}});
@@ -14,10 +15,10 @@ const mock=`
  window.setInterval=(fn,ms,...args)=>ms===1000?(ticks.set(++tick,()=>fn(...args)),tick):realInterval(fn,ms,...args);
  window.clearInterval=id=>ticks.has(id)?ticks.delete(id):realClear(id);
  window.__advance=seconds=>{now+=seconds*1000;for(const fn of ticks.values())fn();};
- let watch=0;const watches=new Map();
+ let watch=0;const watches=new Map();window.__samples=[];const record=p=>window.__samples.push({epoch:watch,...p.coords,timestamp:p.timestamp});
  const fix=(accuracy=5,speed=2.8)=>({coords:{latitude:40+distance/111194.92664455873,longitude:-74,accuracy,speed,heading:0},timestamp:now});
- Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition(success){watches.set(++watch,success);success(fix());return watch;},clearWatch(id){watches.delete(id);}}});
- window.__push=(meters,seconds=1,accuracy=5,speed=2.8)=>{window.__advance(seconds);distance+=meters;for(const fn of watches.values())fn(fix(accuracy,speed));};
+ Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition(success){watches.set(++watch,success);const first=fix();record(first);success(first);return watch;},clearWatch(id){watches.delete(id);}}});
+ window.__push=(meters,seconds=1,accuracy=5,speed=2.8)=>{window.__advance(seconds);distance+=meters;for(const fn of watches.values()){const point=fix(accuracy,speed);record(point);fn(point);}};
  window.__weak=()=>{for(const fn of watches.values())fn(fix(80,12));};
  window.__watches=()=>watches.size;
  const fetchReal=window.fetch;window.fetch=(url,...args)=>String(url).includes('api.open-meteo.com')?Promise.resolve(new Response(JSON.stringify({current:{temperature_2m:10,relative_humidity_2m:50,weather_code:0,is_day:1,wind_speed_10m:0,wind_direction_10m:0}}),{headers:{'Content-Type':'application/json'}})):String(url).includes('photon.komoot.io')?Promise.reject(Error('Mock location provider')):fetchReal(url,...args);
@@ -38,9 +39,9 @@ for(const [width,height] of [[375,667],[393,852],[440,956]]){
  await tap('.gps-card>summary');await tap('.gps-lap-mode input');await tap('.gps-start');await tap('.gps-view-toggle button');
  assert.equal(await pace(),'—');const samples=[];
  for(let i=1;i<=20;i++){
-  await push(2.8);if(i<5)assert.equal(await pace(),'—');else{const value=await pace();samples.push(value);assert.equal(value,'9:35',`steady second ${i}`);}
+  await push(2.8);if(i<6)assert.equal(await pace(),'—');else{const value=await pace();samples.push(value);assert.equal(value,'9:35',`steady second ${i}`);}
  }
- assert.ok(Math.abs((await draft()).meters-56)<1e-6,'recorded distance still follows original filter');
+ assert.ok(Math.abs((await draft()).meters-50.4)<1e-6,'confirmed distance excludes the pending fix until corroboration/Stop');
  // Missing/zero native speeds and irregular fix timing must not restore the quantization sawtooth.
  for(const dt of [0.7,1.3,0.9,1.1,0.8,1.2,1,1,1,1]){await push(2.8*dt,dt,5,width===393?null:0);assert.equal(await pace(),'9:35');}
  await ev('window.__weak()');assert.equal(await pace(),'9:35','rejected fix cannot cause a pace spike');
@@ -53,11 +54,11 @@ for(const [width,height] of [[375,667],[393,852],[440,956]]){
  assert.equal(await ev("(()=>{const e=document.querySelector('.gps-lap-pace dd'),r=e.getBoundingClientRect();return parseFloat(getComputedStyle(e).fontSize)>=60&&r.left>=0&&r.right<=innerWidth&&r.bottom<innerHeight})()"),true);
  await writeFile(`/private/tmp/t4l-pace-dec7-${width}-live.png`,Buffer.from((await cdp('Page.captureScreenshot',{format:'png'})).data,'base64'));
  await tap('.gps-pause');const completed=await draft();assert.equal(completed.laps.length,1);await ev('window.__advance(20)');assert.equal((await draft()).meters,completed.meters);
- await tap('.gps-start');assert.equal(await pace(),'—');for(let i=0;i<4;i++){await push(2.8);assert.equal(await pace(),'—');}for(let i=0;i<5;i++)await push(2.8);assert.equal(await pace(),'9:35');
+ await tap('.gps-start');assert.equal(await pace(),'—');for(let i=0;i<5;i++){await push(2.8);assert.equal(await pace(),'—');}for(let i=0;i<5;i++)await push(2.8);assert.equal(await pace(),'9:35');
  // A real signal gap needs a new complete window; never bridge missing distance.
  await push(100,40,5,2.8);assert.equal(await pace(),'—');for(let i=0;i<6;i++)await push(2.8);assert.equal(await pace(),'9:35');
  const beforeSave=await draft();await tap('.gps-stop');await wait("Boolean(document.querySelector('.gps-recordings'))&&!localStorage.getItem('t4l:gps-draft')");
- const saved=await ev("JSON.parse(localStorage.getItem('t4l:2026-12-07')).gpsWorkouts[0]");assert.equal(saved.meters,beforeSave.meters);assert.equal(saved.laps.length,2);assert.equal(saved.recoveries.length,1);assert.equal(await ev('window.__watches()'),0);
+ const saved=await ev("JSON.parse(localStorage.getItem('t4l:2026-12-07')).gpsWorkouts[0]");const native=await ev('window.__samples');let reference=0,anchor=null,lastAt,epoch;for(const p of native){if(p.epoch!==epoch){epoch=p.epoch;anchor=null;lastAt=undefined;}const step=gpsStep(anchor,p,'Run',lastAt);if(step.accepted){reference+=step.meters;lastAt=p.timestamp;if(!anchor||step.meters>0||step.gap)anchor=p;}}assert.ok(Math.abs(saved.meters-reference)<1e-6,'Stop flush retains exact original-filter distance for a clean route');assert.equal(saved.laps.length,2);assert.equal(saved.recoveries.length,1);assert.equal(await ev('window.__watches()'),0);
  await tap('.finish-button');await wait('Boolean(window.__backup)');const backup=await ev("window.__backup.sessions.find(s=>s.date==='2026-12-07').gpsWorkouts[0]");assert.deepEqual(backup,saved);
  console.log(`PASS ${width}x${height}: steady 1Hz 2.8m/s gives ${[...new Set(samples)]}; irregular/missing native speed, rejected fix, standstill, faster pace/units, full-window reset after Resume/gap, untouched raw distance/laps and exact backup.`);
  }finally{await call('Target.disposeBrowserContext',{browserContextId});}

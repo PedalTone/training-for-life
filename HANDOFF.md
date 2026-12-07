@@ -1,5 +1,32 @@
 # Training for Life — development handoff
 
+## Candidate — track startup/outlier acceptance, 2026.12.07 1318
+
+Private backup review confirms early route excursions contribute to stored GPS
+meters. Do not commit private backup/coordinates or claim an exact corrected
+history: fix timestamps, accuracy and device speed are absent from the export.
+Private summary remains outside this repository in ../workout-repairs/.
+
+Run/Walk Track laps now validates fresh fixes against watch start/wall clock,
+acquires three initial fixes and holds one subsequent fix for corroboration.
+Geometric detours/startup reversals are rejected only when device speed also
+contradicts the implied displacement; unknown/zero speed alone is not evidence.
+Valid curves and speed-consistent U-turns remain. Timer begins at the tap; raw
+confirmed path feeds both map and distance. Pause/Stop/error/background/pagehide
+flushes a trustworthy endpoint; a suspect terminal spike is dropped. One watch
+and shared point processor; ordinary/Bike GPS path unchanged. Five-second pace
+uses confirmed fixes, normally one fix behind; confirmed standstill uses native
+timestamps so clearing pace is not delayed again. Old records/schema unchanged.
+
+New filter unit tests (9) and three-size startup fixture pass, as do the updated
+pace and existing 11 lap/two ordinary browser workflows. 120 selected Node tests and server build PASS. Waiting/active renders at
+375/393/440 inspected; Pages and publication verification follow.
+D01/D02/D03/D04/D05/D07/D12 scoped PASS; D06/D08/D09/D10/D11 N/A unchanged. No duplicate GPS
+recorder/button/save path; no track snapping or forced distance. Physical track
+feedback is post-deployment. Evidence: docs/releases/2026.12.07-1318/.
+Persistent checkout: /Users/thomasmorris/Documents/ChatGPT/Fitness Plan/release-pace-2026-12-07.
+
+
 ## Published — stable lap Current pace, 2026.12.07 0737
 
 User confirmed the jumping number is the large Current pace. The exact trailing

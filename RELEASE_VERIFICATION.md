@@ -1,26 +1,28 @@
 # Critical-feature release verification
 
-Candidate version: 2026.12.07 0737
+Candidate version: 2026.12.07 1318
 Overall decision: PASS
-Affected features: CF17, CF18, CF21, CF22, CF24, CF25, CF27, CF28, CF48
-Scope rationale: The lap-only five-second Current pace samples now include accepted displacement pending the distance jitter threshold, preventing a steady runner's alternating zero/distance chunks. Verify live pace, stationary clear, rejected fixes, gap/Resume window resets, units, lap continuation/save/backup and exact delivery. Saved distance/route, ordinary tracking, split averages and nearest-200 m results remain unchanged; test those adjacent dependencies, not unrelated app features.
-Automated evidence: npm run test:release passes 84 selected Node tests and server build; this includes the 11 GPS math regressions. Pages build and verify:release PASS; logs are in the release evidence directory.
-Browser evidence: The exact production build passes the same pace workflow at all three widths (built-browser.txt). New external Chrome pace check passes 375/393/440 steady 1Hz 2.8m/s, missing/zero native speed, uneven timing, rejected fix, standstill, genuine speed increase, units, full-window resets, raw-distance retention and exact exported backup. Existing check-gps-laps.mjs passes all 11 lap and two ordinary/extended workflows including failed save/reload/retry, continued repeats with one ID, full-screen and saved Today/History tables.
-Data/backup evidence: Existing saved-distance accumulator and persist payload unchanged; pending displacement is only used in transient lap pace samples. Browser checks compare raw meters before Stop with saved meters and exact GPS workout JSON in the exported backup; saved laps/recoveries retained.
-Device follow-up: On a physical iPhone track session, glance at Current pace after five seconds of steady movement; compare repeat pace and raw distance afterward. These browser fixtures do not certify real GPS accuracy or constitute physical testing.
+Affected features: CF16, CF17, CF18, CF19, CF20, CF21, CF22, CF23, CF24, CF25, CF27, CF28, CF48
+Scope rationale: Track-lap Run/Walk fix acceptance now checks freshness/epoch, startup coherence and one-fix corroboration before route/distance. Timer, pending-endpoint flush, background/reload, pace, repeat boundaries, saves and backups are dependencies. The shared point processor is otherwise unchanged for ordinary tracking/Bike; exercise those adjacent flows. No historical record migration, new GPS watcher, fixed track shape or prescribed lap-distance substitution.
+Automated evidence: npm run test:release passes 120 selected Node tests and the server build, including nine startup/spike/curve/turn/freshness/flush/gap cases. Pages build and verify:release PASS; logs are in the release evidence directory.
+Browser evidence: The exact production build passes the three-size startup and current-pace fixtures (built-startup.txt, built-pace.txt). check-track-startup.mjs passes synthetic offset/stale first fixes on Start/Resume, out-and-back and final bad point, immediate 43-second active timer, no displaced saved coordinates, single-ID failed-save retry and exact backup at 375/393/440. check-lap-current-pace.mjs passes confirmed-window pace, clean-route raw-distance reference, stop/gap resets and units. Existing check-gps-laps.mjs passes all 11 lap and two ordinary/extended workflows.
+Data/backup evidence: The supplied backup was inspected privately, never restored into a personal browser or committed to the public source. Its route geometry matches its raw saved distance and has early detours. Per-fix timestamps/accuracy/device speed are absent, so exact live reprocessing or an exact corrected historical distance cannot be claimed. Public fixtures use unrelated synthetic coordinates/times. Existing workouts and backup schema are unchanged; new fixture backup exactly matches the saved filtered recording.
+Device follow-up: After publication, try a real 400/800 session and compare new starts/routes/raw distances with known track markers. GPS may still vary; simulator checks are not a physical iPhone test and do not certify exact outdoor accuracy.
 
-Design review: D03/D07/D12 PASS for existing Current pace hierarchy, inspected three-size full-screen renders, and unchanged stored data. D01/D02/D04/D05/D06/D08/D09/D10/D11 N/A: no layout/navigation/artwork/map/Plan/Progress/Settings/media/share change. Duplicate review PASS: one existing five-second window and display; no second pace control/recorder; reuse gpsDistance and existing save path.
+Design review: D01/D02/D03/D04/D05/D07/D12 PASS for release notes, Today/save navigation, immediate timer and confirmation, existing edit/delete, route/ordinary auto-pause, saved History table, and backup/failure preservation. Actual active/waiting renders were inspected at 375/393/440. D06/D08/D09/D10/D11 N/A: Plan/Progress/videos/media/sharing layout and controls unchanged. Duplicate review PASS: one native watch, one shared point processor, one clock/save path and existing controls; the filter is not another recorder.
 
 | Feature | Result | Evidence |
 | --- | --- | --- |
-| CF17 | PASS | gps-math tests and check-lap-current-pace.mjs reproduce steady 1Hz motion, remove the alternating 8/12-min display, retain units and genuine pace response. |
-| CF18 | PASS | Existing gpsStep quality/jump/stale rejection tests plus weak-fix and real-gap browser cases; rejected fixes never feed pending displacement. |
-| CF21 | PASS | Existing authoritative lap-mode entry/reload/preparation checks; ordinary path stays unchanged. |
-| CF22 | PASS | Pace fixture tests Pause/Resume, fresh complete five-second window and separate saved splits; full existing lap workflow passes. |
-| CF24 | PASS | Saved-view/lap tests retain nearest-200 m results and exact raw meters; browser save/backup compares the unchanged recording. |
-| CF25 | PASS | Existing recovery/save/store tests and full browser failed-save/reload/retry flows pass. |
-| CF27 | PASS | Existing continued-recording and multi-record browser cases pass; one recorder and original date/ID retained. |
-| CF28 | PASS | Full-screen Current pace, Split time and Pause/Stop fit at 375x667, 393x852, 440x956; actual renders inspected. |
-| CF48 | PASS | Release label, ten release notes and worker cache align; automated/build/gate and live verification follow. |
-
-Publication: GitHub Pages run 47822315542 succeeded for tested app commit 0f5affdfbcf12c5dfbf8021583b018167667054b. Live HTML, index-4GDA13y_.js, index-BO4PPmKZ.css and service-worker.js match the tested build byte-for-byte. The published app passes the three-size live pace fixture, including stationary GPS jitter, genuine faster pace, units, Resume/gap window resets and exact unchanged saved recording/backup. Live render inspected; see live-assets.json, live-browser.txt and live-pace screenshots. The user may refresh/reopen. Physical iPhone feedback remains a post-deployment recommendation.
+| CF16 | PASS | GPS math/edit/saved-view/unit tests; ordinary Run/Walk/Bike browser regression. |
+| CF17 | PASS | Updated pace fixture retains exact five-second window after one-fix confirmation, stationary clear, real speed changes and original clean-route filtered distance after Stop. |
+| CF18 | PASS | Nine track-fix-filter tests and three-size startup browser fixture, immediate timer, stale/offset fix handling and endpoint flush. |
+| CF19 | PASS | Auto-pause/resume unit tests and existing ordinary/extended browser flows; ordinary acceptance path unchanged. |
+| CF20 | PASS | GPS recovery tests and mid-repeat/recovery/failure reload browser scenarios; pagehide flushes pending endpoint before pausing. |
+| CF21 | PASS | Existing prepared/new/recovered lap-mode entry cases, one watch and no automatic pause in laps. |
+| CF22 | PASS | Existing variable-repeat Pause/Resume/rest clocks and full-screen finish; new startup fixture verifies exact active time and preserved recovery. |
+| CF23 | PASS | Eight-repeat/seven-recovery fixtures, mixed distances, interruptions and exact totals through reload/Stop. |
+| CF24 | PASS | Saved-view/lap tests retain raw GPS and nearest-200 m tables; no historical rewriting. |
+| CF25 | PASS | Session-store/recovery/save tests, failed-save reload/retry and new filtered-recording dual-store failure case with one ID. |
+| CF27 | PASS | Existing continued same-ID/multiple recording/prepared-only fixtures and exact backup. |
+| CF28 | PASS | 375x667, 393x852 and 440x956 active and waiting full-screen captures; all controls remain visible. |
+| CF48 | PASS | Release timestamp, ten notes and worker cache align; final gate/build/live evidence follows publication. |

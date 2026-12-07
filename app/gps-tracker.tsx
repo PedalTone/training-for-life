@@ -1,3 +1,4 @@
+import {filterTrackFix,flushTrackFixes,newTrackFixState} from './track-fix-filter';
 import {TrackerWeather} from './tracker-weather';
 import {GpsSplitsTable} from './gps-splits-table';
 import {beginRepeat,endRepeat,currentRepeat,lapProgress,lapRecoverySeconds,continuedLapDraft,splitTime,trackPaceDistanceMeters,type LapProgress} from './gps-laps';
@@ -15,13 +16,14 @@ export function useGpsTracker(onSave:(date:string,workout:GpsWorkout,change?:'ed
  const [position,setPosition]=useState<GpsPoint|null>(null);const [smoothedSpeed,setSmoothedSpeed]=useState<number|null>(null);const paceSamples=useRef<Array<{timestamp:number;meters:number}>>([]);const [lapMode,setLapModeState]=useState(false);
  const [autoPaused,setAutoPaused]=useState(false);const motion=useRef(newAutoPauseState());const resumeMotion=useRef(newGpsResumeState());const [autoPauseEnabled,setAutoPauseEnabledState]=useState(()=>{try{return localStorage.getItem('t4l:gps-auto-pause')!=='false';}catch{return true;}});const autoEnabled=useRef(autoPauseEnabled);
  const watch=useRef<number|null>(null);const generation=useRef(0);const stationarySince=useRef<number|null>(null);const routeEdits=useRef(new Map<string,number>());const savedRef=useRef<GpsWorkout|null>(null);const onSaveRef=useRef(onSave);onSaveRef.current=onSave;const last=useRef<GpsPoint|null>(null);const clock=useRef<number|null>(null);const fixAt=useRef(0);const signalTimestamp=useRef<number|undefined>(undefined);
+ const flushPoints=useRef<(()=>void)|null>(null);
  const saveQueue=useRef<Promise<unknown>>(Promise.resolve());const pendingFinish=useRef<GpsWorkout|null>(null);
  const [recoverySeconds,setRecoverySeconds]=useState(0);
  const saveWorkout=(date:string,workout:GpsWorkout,change?:'edit'|'route'|'delete')=>{const pending=saveQueue.current.catch(()=>{}).then(()=>onSaveRef.current(date,workout,change));saveQueue.current=pending;return pending;};
  const persist=(d:Draft|null,write=true)=>{ref.current=d;setDraft(d);if(!write)return;try{if(d)localStorage.setItem(key,JSON.stringify(d));else localStorage.removeItem(key);}catch{setNotice('Device storage is unavailable. Keep this page open until you save totals.');}};
  const nowAge=()=>Date.now()-fixAt.current;
- const stop=(at=Date.now())=>{generation.current++;motion.current=newAutoPauseState();resumeMotion.current=newGpsResumeState();setAutoPaused(false);if(watch.current!==null){const id=watch.current;watch.current=null;try{navigator.geolocation.clearWatch(id);}catch{/* Invalidate callbacks even if the native watch cleanup fails. */}}if(clock.current!==null&&ref.current){persist({...ref.current,seconds:ref.current.seconds+Math.max(0,(at-clock.current)/1000)});}clock.current=null;last.current=null;signalTimestamp.current=undefined;setSpeed(null);setSmoothedSpeed(null);paceSamples.current=[];setHeld(false);stationarySince.current=null;setRunning(false);setPending(false);};
- useEffect(()=>{try{const raw=localStorage.getItem(key);if(raw){const d=JSON.parse(raw);if(/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&isGpsActivity(d.activity)&&Number.isFinite(Date.parse(d.startedAt))&&['seconds','meters','maxSpeed','gaps'].every(k=>Number.isFinite(d[k])&&d[k]>=0)){d.route=cleanRoute(d.route);d.lapMode=Boolean(d.lapMode||d.laps?.length);if(d.lapMode)d.lapProgress=lapProgress(d);ref.current=d;setDraft(d);setRecoverySeconds(lapRecoverySeconds(d));setLapModeState(d.lapMode);setNotice('Recovered paused tracking. Resume or save your totals.');}}}catch{};const visibility=()=>{if(document.hidden&&(watch.current!==null||clock.current!==null)){stop();setNotice('Tracking paused while the app was hidden. Resume when ready.');}};document.addEventListener('visibilitychange',visibility);const interval=window.setInterval(()=>{if(clock.current!==null&&ref.current){const now=Date.now();persist({...ref.current,seconds:ref.current.seconds+Math.max(0,(now-clock.current)/1000)},Math.floor(now/1000)%5===0);clock.current=now;if(now-fixAt.current>5000)setHeld(true);}else if(watch.current!==null&&nowAge()>5000)setHeld(true);setRecoverySeconds(lapRecoverySeconds(ref.current));},1000);return()=>{stop();clearInterval(interval);document.removeEventListener('visibilitychange',visibility);};},[]);
+ const stop=(at=Date.now())=>{const flush=flushPoints.current;flushPoints.current=null;flush?.();generation.current++;motion.current=newAutoPauseState();resumeMotion.current=newGpsResumeState();setAutoPaused(false);if(watch.current!==null){const id=watch.current;watch.current=null;try{navigator.geolocation.clearWatch(id);}catch{/* Invalidate callbacks even if the native watch cleanup fails. */}}if(clock.current!==null&&ref.current){persist({...ref.current,seconds:ref.current.seconds+Math.max(0,(at-clock.current)/1000)});}clock.current=null;last.current=null;signalTimestamp.current=undefined;setSpeed(null);setSmoothedSpeed(null);paceSamples.current=[];setHeld(false);stationarySince.current=null;setRunning(false);setPending(false);};
+ useEffect(()=>{try{const raw=localStorage.getItem(key);if(raw){const d=JSON.parse(raw);if(/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&isGpsActivity(d.activity)&&Number.isFinite(Date.parse(d.startedAt))&&['seconds','meters','maxSpeed','gaps'].every(k=>Number.isFinite(d[k])&&d[k]>=0)){d.route=cleanRoute(d.route);d.lapMode=Boolean(d.lapMode||d.laps?.length);if(d.lapMode)d.lapProgress=lapProgress(d);ref.current=d;setDraft(d);setRecoverySeconds(lapRecoverySeconds(d));setLapModeState(d.lapMode);setNotice('Recovered paused tracking. Resume or save your totals.');}}}catch{};const visibility=()=>{if(document.hidden&&(watch.current!==null||clock.current!==null)){stop();setNotice('Tracking paused while the app was hidden. Resume when ready.');}};document.addEventListener('visibilitychange',visibility);const pagehide=()=>{if(watch.current!==null||clock.current!==null)stop();};window.addEventListener('pagehide',pagehide);const interval=window.setInterval(()=>{if(clock.current!==null&&ref.current){const now=Date.now();persist({...ref.current,seconds:ref.current.seconds+Math.max(0,(now-clock.current)/1000)},Math.floor(now/1000)%5===0);clock.current=now;if(now-fixAt.current>5000)setHeld(true);}else if(watch.current!==null&&nowAge()>5000)setHeld(true);setRecoverySeconds(lapRecoverySeconds(ref.current));},1000);return()=>{stop();clearInterval(interval);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pagehide);};},[]);
  // Keep the last stopped recording until a subsequent load confirms it exists.
  // This also protects a reload between a completed save and its UI update.
  const recoveryChecked=useRef(false);
@@ -60,9 +62,8 @@ export function useGpsTracker(onSave:(date:string,workout:GpsWorkout,change?:'ed
   setRecoverySeconds(0);
   motion.current=newAutoPauseState();resumeMotion.current=newGpsResumeState();setAutoPaused(false);clock.current=now;fixAt.current=now;setSaved(null);savedRef.current=null;setSpeed(null);setHeld(false);stationarySince.current=null;
   pendingFinish.current=null;setRunning(true);setPending(true);setNotice('Timer started. Waiting for GPS; distance begins with a reliable fix.');last.current=null;signalTimestamp.current=undefined;
-  try{watch.current=navigator.geolocation.watchPosition(position=>{
+  const processPoint=(point:GpsPoint)=>{
    if(token!==generation.current||!ref.current)return;
-   const point={latitude:position.coords.latitude,longitude:position.coords.longitude,accuracy:position.coords.accuracy,timestamp:position.timestamp,speed:position.coords.speed,heading:position.coords.heading??undefined};
    const step=gpsStep(last.current,point,ref.current.activity,signalTimestamp.current);
    if(!step.accepted){motion.current={...motion.current,lowSince:null,lastAt:null};resumeMotion.current=newGpsResumeState();setHeld(true);setNotice(motion.current.paused?'Auto-paused. Waiting for reliable GPS before resuming.':'GPS signal is weak. Timer continues; showing the last known pace or speed.');return;}
    setPosition(point);setPending(false);
@@ -93,11 +94,23 @@ export function useGpsTracker(onSave:(date:string,workout:GpsWorkout,change?:'ed
     const rolling=rollingWindowSpeed(paceSamples.current,windowSeconds);
     setSmoothedSpeed(rolling&&rolling>0.15?rolling:null);
     if(detectedSpeed!==null&&detectedSpeed>0){setSpeed(detectedSpeed);setHeld(false);stationarySince.current=null;}
-    else if(detectedSpeed===0){stationarySince.current??=now;if(now-stationarySince.current>=4000){setSpeed(0);if(ref.current.lapMode)setSmoothedSpeed(null);setHeld(false);}else setHeld(true);}
+    else if(detectedSpeed===0){stationarySince.current??=ref.current.lapMode?point.timestamp:now;if(now-stationarySince.current>=4000){setSpeed(0);if(ref.current.lapMode)setSmoothedSpeed(null);setHeld(false);}else setHeld(true);}
     else{stationarySince.current=null;setHeld(true);}
    }
    persist({...ref.current,route,meters:ref.current.meters+meters,maxSpeed:Math.max(ref.current.maxSpeed,paused?0:step.speed||0),gaps:ref.current.gaps+(step.gap?1:0)});
    setNotice(paused?'Auto-paused · Waiting for movement.':decision.transition==='resume'?'Movement detected · Recording resumed.':step.gap?'GPS gap detected; the missing route segment was not counted.':'GPS connected');
+  };
+  const useFilter=Boolean(ref.current?.lapMode&&gpsUsesPace(ref.current.activity));
+  let filterState=newTrackFixState();
+  flushPoints.current=useFilter?()=>{for(const point of flushTrackFixes(filterState))processPoint(point);filterState=newTrackFixState();}:null;
+  try{watch.current=navigator.geolocation.watchPosition(position=>{
+   if(token!==generation.current||!ref.current)return;
+   const point={latitude:position.coords.latitude,longitude:position.coords.longitude,accuracy:position.coords.accuracy,timestamp:position.timestamp,speed:position.coords.speed,heading:position.coords.heading??undefined};
+   if(!useFilter){processPoint(point);return;}
+   const result=filterTrackFix(filterState,point,now,Date.now());filterState=result.state;
+   for(const confirmed of result.points)processPoint(confirmed);
+   if(result.gap){paceSamples.current=[];setSmoothedSpeed(null);setHeld(true);}
+   if(result.rejected){setHeld(true);setNotice('GPS signal is weak. Timer continues; waiting for a reliable location.');}
   },error=>{
    if(token!==generation.current)return;
    if(error.code===1){stop();setNotice('Location permission denied. Allow location in Safari settings to track.');}
